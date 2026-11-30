@@ -122,7 +122,7 @@ LoRA 版以同一 9B 快照为底座。建议首版采用秩 8、alpha 16、drop
 
 ## 8. 新机器如何取得输入
 
-GitHub 交付物为实验源码、配置、提示词和运行说明。接收方在自己的 Linux 机器将九个 MM-TSFlib 数据文件和模型快照准备到仓库外的运行目录。以下命令在接收机的 Bash 和已配好 Hugging Face CLI 的环境执行。较长下载放在 tmux 中。
+仓库交付实验源码、配置、提示词和运行说明。接收方在自己的 Linux 机器将九个 MM-TSFlib 数据文件和模型快照准备到仓库外。以下数据命令在接收机的 Bash 中执行，较长下载放在 tmux 中。新机器从[实验 README](README.md)开始配置环境。
 
 **获取完整的 MM-TSFlib 数据。** 固定版本含 8 个 CSV 和 1 个 RAR。已将云端对应源文件的 Git blob 标识逐个与官方目录核对，以下给出其 SHA-256。脚本保留官方相对路径，校验通过后将文件移入正式位置。重复运行时跳过校验通过的文件。[MM-TSFlib 固定版本](https://github.com/AdityaLab/MM-TSFlib/tree/e789ce78c9bafd8e3ba0d8850f9ad2becbe83548/data)
 
@@ -155,14 +155,7 @@ SOURCES
 
 AQI 使用 RAR 内名为 `NewYork_AQI_Day.csv` 的成员，按原始字节解压后有 11,102 行数据，SHA-256 为 `39227170fe0aa773a44643694b8eb55e1b4721949831d131c113d50b57ad3caa`。
 
-**获取唯一的语言模型。** 分词器、聊天模板、图像预处理器、模型配置和权重均取自同一快照。冻结组和 LoRA 组读取同一个本地模型目录。[Qwen3.5-9B 固定版本](https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a)
-
-```bash
-export TEXT_TS_ASSETS="${TEXT_TS_ASSETS:-$HOME/text-ts-assets}"
-hf download Qwen/Qwen3.5-9B \
-  --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a \
-  --local-dir "$TEXT_TS_ASSETS/models/Qwen3.5-9B"
-```
+**正式模型。** 分词器、聊天模板、图像处理器、模型配置和权重均取自同一份 Qwen3.5-9B 快照。冻结组和 LoRA 组读取同一个本地模型目录。下载与完整性检查使用 README 第 4 节的命令。[模型准备说明](README.md#4-选择-qwen-快照) · [Qwen3.5-9B 固定版本](https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a)
 
 **在新机器重建实验输入。**
 
