@@ -69,7 +69,15 @@ python -m text_ts.report --out "$TEXT_TS_WORK/results" --split val
 python -m text_ts.compare --candidate "$candidate_run" --reference "$reference_run" --split val
 ```
 
-`compare` 两侧可传入多个运行目录。它逐域逐种子核对数据、窗口、真值、预算后输出 MSE/MAE 差值，负值代表候选误差更低。第四轮按[组合规则](EXPERIMENT_PLAN.md)锁定配置，用同一个单组入口表达；所有阶段命令均由调用者显式启动。
+`compare` 两侧可传入多个运行目录。它逐域逐种子核对数据、窗口、真值、预算后输出 MSE/MAE 差值，负值代表候选误差更低。
+
+前三轮正式验证完成后，用下列命令保存第四轮的单一候选和已有最强参照。此命令只读取验证结果。
+
+```bash
+python -m text_ts.final_plan --out "$TEXT_TS_WORK/results" --save "$TEXT_TS_WORK/fourth-round-plan.json"
+```
+
+输出 `waiting_for_validation` 时查看 `missing` 或 `missing_baselines`。输出 `reuse_validation` 时从 `candidate.existing_runs` 复用验证结果。输出 `validate_one_candidate` 时，将 `candidate.run_flags` 传给单组训练入口，沿用各域原有参数和种子，只补未完成的验证。文件中的 `direct` 表示在选中架构上实测过，`transfer` 表示依据其他架构提出的假设。用保存的 `previous_best` 作比较；验证阶段结束后才评测锁定模型。完整步骤见[第四轮实验协议](EXPERIMENT_PLAN.md#6-第四轮--最终组合实验)。
 
 ## 单域冒烟
 
