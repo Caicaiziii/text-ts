@@ -301,3 +301,4 @@ python -m text_ts.final_plan --out "$TEXT_TS_WORK/results" \
 `waiting_for_validation` 表示仍缺正式验证证据。`reuse_validation` 表示已有完整对照可复用。`validate_one_candidate` 给出需单独验证的一组 `candidate.run_flags`。逐窗配对使用 `python -m text_ts.compare --candidate "$candidate_run" --reference "$reference_run" --split val`，其中两个变量分别是所选配置实际打印的运行目录，可各传多个域或种子的目录。选择器依据、比较对象与测试时点见[第四轮实验协议](EXPERIMENT_PLAN.md#6-第四轮--最终组合实验)。
 
 **常见启动问题。** `No module named text_ts` 时检查当前目录和已激活的 Python；`Missing externally prepared CSV` 时对照第 3 节检查农业目录拼写和 AQI 解压位置；模型加载提示尺寸错误时核对正式 9B / 冒烟 4B 及各自的固定 revision；显存不足时先检查其他进程、所选 GPU 和微批量。`fast path is not available` 后若日志继续进入实验，表示 Qwen 正在使用 PyTorch 回退实现。
+# text-ts
