@@ -302,3 +302,4 @@ python -m text_ts.final_plan --out "$TEXT_TS_WORK/results" \
 
 **常见启动问题。** `No module named text_ts` 时检查当前目录和已激活的 Python；`Missing externally prepared CSV` 时对照第 3 节检查农业目录拼写和 AQI 解压位置；模型加载提示尺寸错误时核对正式 9B / 冒烟 4B 及各自的固定 revision；显存不足时先检查其他进程、所选 GPU 和微批量。`fast path is not available` 后若日志继续进入实验，表示 Qwen 正在使用 PyTorch 回退实现。
 # text-ts
+# text-ts
