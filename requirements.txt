@@ -1,0 +1,10 @@
+# Tested on Linux with Python 3.10. Install the GPU-compatible torch build on the run host.
+torch==2.5.0
+transformers==5.2.0
+accelerate==1.15.0
+pandas==2.2.3
+numpy==2.1.2
+Pillow==12.3.0
+safetensors==0.8.0
+huggingface-hub==1.4.1
+tokenizers==0.22.2
