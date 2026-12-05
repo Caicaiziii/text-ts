@@ -2,7 +2,7 @@
 
 本仓库用 MM-TSFlib 九个领域的搜索文本辅助单变量多步预测。纯数值基线 E0 将历史序列做 FFT，在频率之间做自注意力，再通过逆 FFT 得到未来 H 步。文本实验在同一主干上比较两种用法：将 Qwen 提取的文本特征加入注意力的 K/V，或通过门控修正数值预测。后续实验比较教师读出、历史图、LoRA 和六项历史统计特征。
 
-**自主研究交付**见 [目标机安装、启动与恢复](AUTONOMOUS_RESEARCH.md)。
+**接收方从这里开始。** 按[目标机安装、验收、启动与恢复](AUTONOMOUS_RESEARCH.md)配置 `research.local.json` 和 `.env`。启动后，工程自行提出候选、运行验证实验、锁定方案并完成九域测试。
 
 所有命令从运行机的仓库根目录执行。数据、模型快照、特征缓存、日志和 checkpoint 放在仓库外。各轮的研究问题、历史参照和架构选择规则见[实验协议](EXPERIMENT_PLAN.md)。
 
@@ -303,5 +303,3 @@ python -m text_ts.final_plan --out "$TEXT_TS_WORK/results" \
 `waiting_for_validation` 表示仍缺正式验证证据。`reuse_validation` 表示已有完整对照可复用。`validate_one_candidate` 给出需单独验证的一组 `candidate.run_flags`。逐窗配对使用 `python -m text_ts.compare --candidate "$candidate_run" --reference "$reference_run" --split val`，其中两个变量分别是所选配置实际打印的运行目录，可各传多个域或种子的目录。选择器依据、比较对象与测试时点见[第四轮实验协议](EXPERIMENT_PLAN.md#6-第四轮--最终组合实验)。
 
 **常见启动问题。** `No module named text_ts` 时检查当前目录和已激活的 Python；`Missing externally prepared CSV` 时对照第 3 节检查农业目录拼写和 AQI 解压位置；模型加载提示尺寸错误时核对正式 9B / 冒烟 4B 及各自的固定 revision；显存不足时先检查其他进程、所选 GPU 和微批量。`fast path is not available` 后若日志继续进入实验，表示 Qwen 正在使用 PyTorch 回退实现。
-# text-ts
-# text-ts

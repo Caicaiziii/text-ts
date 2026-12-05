@@ -4,12 +4,11 @@
 
 ## 接收与安装
 
-目标机需要 Linux x86_64、已配置驱动的 NVIDIA GPU、Python 3.10 的 Conda 环境、Node.js/npm、Git、`bwrap`、`tmux`、`curl`、`bsdtar` 和可用的非特权用户命名空间。安装和运行由接收方在目标机执行。若收到 Git bundle，先克隆，再切换交付分支。
+目标机需要 Linux x86_64、已配置驱动的 NVIDIA GPU、Python 3.10 的 Conda 环境、Node.js/npm、Git、`bwrap`、`tmux`、`curl`、`bsdtar` 和可用的非特权用户命名空间。在目标机克隆交付仓库，将以下示例中的 `OWNER/REPOSITORY` 换成实际的 GitHub 仓库名。
 
 ```bash
-git clone text-ts-aris.bundle text-ts
+git clone https://github.com/OWNER/REPOSITORY.git text-ts
 cd text-ts
-git switch research/self-contained-aris
 cp configs/research.example.json research.local.json
 cp .env.example .env
 chmod 600 .env
