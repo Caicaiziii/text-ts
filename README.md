@@ -9,7 +9,7 @@
 | 想做什么 | 需要准备 | 建议入口 |
 |---|---|---|
 | 先确认环境和数据能跑通 | Python 环境、Economy CSV；CPU 即可 | 第 5 节的 E0 最小冒烟 |
-| 检查真实图文链路及 LoRA 梯度 | 上述条件＋Qwen3.5-4B | 第 5 节的 4B 冒烟 |
+| 检查真实图文链路及 LoRA 梯度 | 上述条件＋Qwen3.5-9B | 第 5 节的 9B 冒烟 |
 | 运行论文实验 | 九域 CSV、Qwen3.5-9B、一张有足够空闲显存的 GPU | 第 6 节的分轮运行命令 |
 
 ## 1. 接收源码并进入运行目录
@@ -38,7 +38,6 @@ export TEXT_TS_WORK="${TEXT_TS_WORK:-$HOME/text-ts-runs}"
 export MMTS_DATA="$TEXT_TS_ASSETS/data/MM-TSFlib/data"
 export DATA_FILE="$MMTS_DATA/Economy/US_TradeBalance_Month.csv"
 export MODEL_DIR="$TEXT_TS_ASSETS/models/Qwen3.5-9B"
-export SMOKE_MODEL="$TEXT_TS_ASSETS/models/Qwen3.5-4B"
 mkdir -p "$MMTS_DATA" "$TEXT_TS_ASSETS/models" "$TEXT_TS_WORK/logs"
 set -o pipefail
 ```
@@ -163,24 +162,12 @@ PY
 
 | 用途 | 模型 | 隐层维度 | 权重分片合计（十进制） |
 |---|---|---:|---|
-| 正式原文编码、教师 A/B、LoRA | Qwen3.5-9B | 4,096 | 4 片，约 19.31 GB |
-| 验证真实多模态链路 | Qwen3.5-4B | 2,560 | 2 片，约 9.32 GB |
+| 文本冒烟、正式原文编码、教师 A/B、LoRA | Qwen3.5-9B | 4,096 | 4 片，约 19.31 GB |
 | 纯数值 E0 / iTransformer | 只读历史数值 | — | 无需下载 Qwen |
 
-按要执行的路径下载。每个目录都要保留完整的权重分片、索引、配置、tokenizer、聊天模板和图像处理器。可在有网络的机器执行相同命令，再把整个目录复制到运行机的对应位置。代码从本地路径加载。磁盘中的权重大小仅代表分片体积，运行时还需要激活、图像张量和缓存空间。[9B 官方快照](https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a) · [4B 官方快照](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a)
+按要执行的路径下载。每个目录都要保留完整的权重分片、索引、配置、tokenizer、聊天模板和图像处理器。可在有网络的机器执行相同命令，再把整个目录复制到运行机的对应位置。代码从本地路径加载。磁盘中的权重大小仅代表分片体积，运行时还需要激活、图像张量和缓存空间。[9B 官方快照](https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a)
 
-**4B 冒烟**用下面这条命令准备：
-
-```bash
-python - <<'PY'
-import os
-from huggingface_hub import snapshot_download
-snapshot_download("Qwen/Qwen3.5-4B", revision="851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-                  local_dir=os.environ["SMOKE_MODEL"])
-PY
-```
-
-**正式文本实验**用下面这条命令准备；同一份 9B 权重用于原文分支和教师：
+**文本冒烟和正式实验**使用同一份 Qwen3.5-9B 权重。以下命令只需下载一次。
 
 ```bash
 python - <<'PY'
@@ -191,24 +178,23 @@ snapshot_download("Qwen/Qwen3.5-9B", revision="c202236235762e1c871ad0ccb60c8ee5b
 PY
 ```
 
-检查已准备的模型目录。下面以 4B 为例，检查正式模型时将参数换成 `"$MODEL_DIR" 4096`。此步骤不加载大模型权重。
+检查已准备的 9B 目录。此步骤不加载大模型权重。
 
 ```bash
-python - "$SMOKE_MODEL" 2560 <<'PY'
+python - "$MODEL_DIR" <<'PY'
 import json, sys
 from pathlib import Path
 from transformers import AutoImageProcessor, AutoTokenizer
-p, width = Path(sys.argv[1]), int(sys.argv[2])
+p = Path(sys.argv[1])
 cfg = json.loads((p / "config.json").read_text())
-assert cfg["model_type"] == "qwen3_5" and cfg["text_config"]["hidden_size"] == width
+assert cfg["model_type"] == "qwen3_5" and cfg["text_config"]["hidden_size"] == 4096
 shards = set(json.loads((p / "model.safetensors.index.json").read_text())["weight_map"].values())
 assert shards and all((p / s).is_file() and (p / s).stat().st_size > 0 for s in shards)
-expected = {2560: (2, 9_319_828_096), 4096: (4, 19_306_310_880)}
-assert (len(shards), sum((p / s).stat().st_size for s in shards)) == expected[width], "incomplete snapshot"
+assert (len(shards), sum((p / s).stat().st_size for s in shards)) == (4, 19_306_310_880), "incomplete snapshot"
 tok = AutoTokenizer.from_pretrained(p, local_files_only=True)
 assert tok.chat_template, "missing chat template"
 AutoImageProcessor.from_pretrained(p, local_files_only=True, use_fast=False)
-print(p.name, "hidden size", width, "weight shards", len(shards))
+print(p.name, "hidden size", 4096, "weight shards", len(shards))
 PY
 ```
 
@@ -223,17 +209,17 @@ python -u -m text_ts.run --experiment E0 --smoke --test --seeds 0 \
 python -m text_ts.report --out "$TEXT_TS_WORK/e0-smoke" --smoke --split test
 ```
 
-**检查文本、历史图、LoRA 和 checkpoint 重载**时运行完整 4B 冒烟。为 CPU 推理留足内存；CPU 使用 FP32，GPU 使用 BF16。若已按第 6 节选好卡，可把 `--device cpu` 改为 `--device cuda:0`。
+**检查文本、历史图、LoRA 和 checkpoint 重载**时运行完整 9B 冒烟。先按第 6 节检查 GPU 并设置 `CUDA_VISIBLE_DEVICES`。GPU 使用 BF16。
 
 ```bash
 python -u -m text_ts.smoke --domain Economy --csv "$DATA_FILE" \
-  --model "$SMOKE_MODEL" --cache "$TEXT_TS_WORK/smoke-cache" \
-  --out "$TEXT_TS_WORK/smoke-results" --device cpu \
-  2>&1 | tee "$TEXT_TS_WORK/logs/qwen4b-smoke.log"
+  --model "$MODEL_DIR" --cache "$TEXT_TS_WORK/smoke-cache" \
+  --out "$TEXT_TS_WORK/smoke-results" --device cuda:0 \
+  2>&1 | tee "$TEXT_TS_WORK/logs/qwen9b-smoke.log"
 python -m text_ts.report --out "$TEXT_TS_WORK/smoke-results" --smoke --split test
 ```
 
-当前套件成功的末行是 `PASS reload / missing text / paired summary; 35 cases`。每个配置每个切分取一个窗口，可训练配置只更新一个有效 batch。真实 4B 曾在 Economy 上跑通这 35 项和 3 个补充教师对照。结果写在 `--out/smoke/Economy/` 下。单独检查教师输出及 LoRA 梯度可查看 `python -m text_ts.check_teacher --help`，核对上游 SpecTF 数值核可查看 `python -m text_ts.check_spectrum --help`。
+当前套件成功的末行是 `PASS reload / missing text / paired summary; 35 cases`。每个配置每个切分取一个窗口，可训练配置只更新一个有效 batch。结果写在 `--out/smoke/Economy/` 下。单独检查教师输出及 LoRA 梯度可查看 `python -m text_ts.check_teacher --help`，核对上游 SpecTF 数值核可查看 `python -m text_ts.check_spectrum --help`。
 
 ## 6. 正式实验和九域运行
 
@@ -302,4 +288,4 @@ python -m text_ts.final_plan --out "$TEXT_TS_WORK/results" \
 
 `waiting_for_validation` 表示仍缺正式验证证据。`reuse_validation` 表示已有完整对照可复用。`validate_one_candidate` 给出需单独验证的一组 `candidate.run_flags`。逐窗配对使用 `python -m text_ts.compare --candidate "$candidate_run" --reference "$reference_run" --split val`，其中两个变量分别是所选配置实际打印的运行目录，可各传多个域或种子的目录。选择器依据、比较对象与测试时点见[第四轮实验协议](EXPERIMENT_PLAN.md#6-第四轮--最终组合实验)。
 
-**常见启动问题。** `No module named text_ts` 时检查当前目录和已激活的 Python；`Missing externally prepared CSV` 时对照第 3 节检查农业目录拼写和 AQI 解压位置；模型加载提示尺寸错误时核对正式 9B / 冒烟 4B 及各自的固定 revision；显存不足时先检查其他进程、所选 GPU 和微批量。`fast path is not available` 后若日志继续进入实验，表示 Qwen 正在使用 PyTorch 回退实现。
+**常见启动问题。** `No module named text_ts` 时检查当前目录和已激活的 Python；`Missing externally prepared CSV` 时对照第 3 节检查农业目录拼写和 AQI 解压位置；模型加载提示尺寸错误时核对 9B 权重及固定 revision；显存不足时先检查其他进程、所选 GPU 和微批量。`fast path is not available` 后若日志继续进入实验，表示 Qwen 正在使用 PyTorch 回退实现。

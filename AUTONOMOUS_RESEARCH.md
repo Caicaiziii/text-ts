@@ -28,7 +28,7 @@ bash scripts/preflight.sh research.local.json --relay
 bash scripts/smoke_test.sh research.local.json mmts-nine-v1
 ```
 
-Setup 固定 Codex CLI、ARIS、SpecTF、MM-TSFlib、Qwen3.5-9B 和 GPT-2 的版本。预检核对九域原始文件 SHA-256、模型分片、依赖、授权 GPU 和沙箱内的 CUDA。加 `--relay` 后会让 Codex 写一个文件并通过工具读回，再验证结构化返回。冒烟在 Economy 上跑一个纯数值、一组原版 SpecTF 和一组 Qwen 文本模型，每组只训练一个有效 batch。正式启动会复用同 ID 已成功的冒烟记录。
+Setup 固定 Codex CLI、ARIS、SpecTF、MM-TSFlib、Qwen3.5-9B 和 GPT-2 的版本。预检核对九域原始文件 SHA-256、模型分片、依赖、授权 GPU 和沙箱内的 CUDA。加 `--relay` 后会让 Codex 写一个文件并通过工具读回，再验证结构化返回。冒烟在 Economy 上跑一个纯数值、一组原版 SpecTF 和一组 Qwen3.5-9B 文本模型，每组只训练一个有效 batch。文本冒烟与正式实验共用同一份 9B 快照。正式启动会复用同 ID 已成功的冒烟记录。
 
 ## 启动与接回
 

@@ -41,7 +41,7 @@ def cases():
 
 def run(args):
     s=load(args.csv,args.domain)
-    teacher=Teacher(args.model,args.cache,args.device,smoke=True)
+    teacher=Teacher(args.model,args.cache,args.device)
     train_origin=probe_origins(s,"train")[0]
     assert s.reports[train_origin-1]
     rows={}

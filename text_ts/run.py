@@ -310,7 +310,7 @@ def main():
     if any(d.needs_model for d in designs):
         if a.model is None or a.cache is None:
             p.error("Text experiments require --model and --cache")
-        engine=Teacher(a.model,a.cache,a.device,smoke=a.smoke)
+        engine=Teacher(a.model,a.cache,a.device)
     for design in designs:
         for seed in a.seeds:
             folder=fit(series,design,engine,a.out,seed,a.device,epochs=1 if a.smoke else a.epochs,

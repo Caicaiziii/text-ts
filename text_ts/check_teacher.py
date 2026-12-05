@@ -41,4 +41,4 @@ if __name__=="__main__":
     for name in ("csv","domain","model","cache","device"):
         cli.add_argument("--"+name,required=True)
     a=cli.parse_args()
-    check(load(a.csv,a.domain),Teacher(a.model,Path(a.cache),a.device,smoke=True))
+    check(load(a.csv,a.domain),Teacher(a.model,Path(a.cache),a.device))

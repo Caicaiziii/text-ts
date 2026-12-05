@@ -65,12 +65,12 @@ class LoRALinear(nn.Module):
 
 
 class Teacher:
-    def __init__(self,model_path,cache,device,*,smoke=False,asset_fingerprint=None):
+    def __init__(self,model_path,cache,device,*,asset_fingerprint=None):
         path=Path(model_path).resolve()
         config=json.loads((path/"config.json").read_text())
         self.width=int(config["text_config"]["hidden_size"])
-        if self.width!=(2560 if smoke else 4096) or config["model_type"]!="qwen3_5":
-            raise ValueError("Expected Qwen3.5-9B (4B in smoke mode)")
+        if self.width!=4096 or config["model_type"]!="qwen3_5":
+            raise ValueError("Expected Qwen3.5-9B")
         files=sorted([*path.glob("*.safetensors"),*path.glob("*.json"),*path.glob("*.jinja"),*path.glob("merges.txt")])
         if not any(f.suffix==".safetensors" for f in files):
             raise FileNotFoundError("External model shards missing")
