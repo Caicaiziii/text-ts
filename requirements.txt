@@ -8,3 +8,6 @@ Pillow==12.3.0
 safetensors==0.8.0
 huggingface-hub==1.4.1
 tokenizers==0.22.2
+# Imports required by the pinned upstream SpecTF implementation.
+einops==0.8.1
+reformer-pytorch==1.4.4

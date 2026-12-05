@@ -65,7 +65,7 @@ class LoRALinear(nn.Module):
 
 
 class Teacher:
-    def __init__(self,model_path,cache,device,*,smoke=False):
+    def __init__(self,model_path,cache,device,*,smoke=False,asset_fingerprint=None):
         path=Path(model_path).resolve()
         config=json.loads((path/"config.json").read_text())
         self.width=int(config["text_config"]["hidden_size"])
@@ -74,7 +74,8 @@ class Teacher:
         files=sorted([*path.glob("*.safetensors"),*path.glob("*.json"),*path.glob("*.jinja"),*path.glob("merges.txt")])
         if not any(f.suffix==".safetensors" for f in files):
             raise FileNotFoundError("External model shards missing")
-        self.fingerprint=digest([(f.name,file_hash(f)) for f in files if f.name!="verified_manifest.json"])
+        self.fingerprint=asset_fingerprint or digest([(f.name,file_hash(f)) for f in files
+                                                        if f.name!="verified_manifest.json"])
         self.cache=Path(cache)/digest([self.fingerprint,file_hash(__file__)])
         self.device=torch.device(device)
         self.tok=AutoTokenizer.from_pretrained(path,local_files_only=True)

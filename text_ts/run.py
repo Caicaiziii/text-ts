@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from .candidate import build_forecaster
 from .check_teacher import probe_origins
 from .data import DOMAINS, file_hash, load
 from .models import Design, Forecaster
@@ -59,7 +60,8 @@ class Runner:
         self.seed=seed
         self.fixed=fixed is not None
         torch.manual_seed(seed)
-        self.model=Forecaster(series.lookback,series.horizon,teacher.width if teacher else 1,design).to(device)
+        self.model=build_forecaster(series.lookback,series.horizon,
+                                    teacher.width if teacher else 1,design,Forecaster).to(device)
         self.adapters={}
         if design.lora or self.fixed:
             modules=teacher.install_lora()
@@ -80,9 +82,9 @@ class Runner:
             for name,p in self.adapters.items():
                 p.copy_(state[name])
 
-    def predict(self,ids,warm=False):
+    def forecast(self,ids,warm=False):
         s,c=self.s,self.c
-        x,y,stats=(torch.from_numpy(a).to(self.device) for a in s.batch(ids))
+        x,stats=(torch.from_numpy(a).to(self.device) for a in s.history_batch(ids))
         raw=mask=teacher=None
         if c.raw!="none" and not warm:
             index=np.stack([np.arange(i-s.lookback,i) for i in ids])
@@ -108,9 +110,13 @@ class Runner:
             if c.readout=="trajectory":
                 teacher=(teacher-s.center)/s.scale
         pred=self.model(x,stats,raw,mask,teacher,warm)
-        if pred.shape!=y.shape or not pred.isfinite().all():
+        if pred.shape!=(len(ids),s.horizon) or not pred.isfinite().all():
             raise ValueError("Invalid forecast")
-        return pred,y
+        return pred
+
+    def predict(self,ids,warm=False):
+        future=torch.from_numpy(self.s.target_batch(ids)).to(self.device)
+        return self.forecast(ids,warm),future
 
     def state(self):
         return {"predictor":{k:p.detach().cpu().clone() for k,p in self.model.state_dict().items()},
@@ -183,7 +189,7 @@ def fit(s,design,engine,out,seed,device,*,epochs=50,batch=32,micro=1,patience=20
                 epochs=epochs,batch=batch,micro=micro,patience=patience,smoke=smoke,
                 fixed=file_hash(fixed_path) if fixed_path else None,
                 code={name:file_hash(Path(__file__).with_name(name)) for name in
-                      ("run.py","models.py","qwen.py","data.py","check_teacher.py")})
+                      ("run.py","models.py","candidate.py","qwen.py","data.py","check_teacher.py")})
     folder=external(out)/("smoke" if smoke else "formal")/s.domain/digest(config)
     folder.mkdir(parents=True,exist_ok=True)
     with (folder/"run.lock").open("w") as lock:

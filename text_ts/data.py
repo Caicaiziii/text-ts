@@ -79,11 +79,17 @@ class Series:
         x = self.raw[self.window(origin)]
         return x, self.reports[origin-1]
 
-    def batch(self, origins):
+    def history_batch(self, origins):
         x = np.stack([self.scaled[self.window(i)] for i in origins])
-        y = np.stack([self.scaled[i:i+self.horizon] for i in origins])
         stats = np.stack([observations(self.raw[self.window(i)]) for i in origins])
-        return x, y, (stats-self.stats_mean)/self.stats_sd
+        return x, (stats-self.stats_mean)/self.stats_sd
+
+    def target_batch(self, origins):
+        return np.stack([self.scaled[i:i+self.horizon] for i in origins])
+
+    def batch(self, origins):
+        x, stats = self.history_batch(origins)
+        return x, self.target_batch(origins), stats
 
 
 def load(path, domain, lookback=None, horizon=None, protocol="full"):

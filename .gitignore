@@ -19,3 +19,6 @@ cache/
 *.rar
 *.log
 .DS_Store
+
+# Machine-specific autonomous research configuration
+research.local.json

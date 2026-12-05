@@ -1,0 +1,35 @@
+{
+  "paths": {
+    "data": "~/text-ts-assets/mm-tsflib",
+    "qwen": "~/text-ts-assets/qwen-9b",
+    "gpt2": "~/text-ts-assets/gpt2",
+    "spectf": "~/text-ts-assets/spectf",
+    "aris": "~/text-ts-assets/aris",
+    "codex": "~/text-ts-assets/codex",
+    "runs": "~/text-ts-runs/research"
+  },
+  "gpu": {"indices": [0], "min_free_mib": 23000, "wait_seconds": 1800},
+  "protocol": {"windows": {}, "references": {}},
+  "train": {"epochs": 50, "patience": 20, "screen_epochs": 12, "batch": 32, "micro": 1},
+  "search": {
+    "screen_domains": ["Economy", "SocialGood", "Energy", "Environment"],
+    "seeds": [0, 1, 2],
+    "extra_seeds": [3, 4],
+    "seed_recheck_margin": 0.003,
+    "screen_tolerance": 0.01,
+    "wins_goal": 6,
+    "rounds": 8,
+    "patience_rounds": 4,
+    "allow_lora": false
+  },
+  "budget": {
+    "search_gpu_hours": 160,
+    "final_gpu_hours": 60,
+    "search_attempts": 550,
+    "final_attempts": 260,
+    "max_attempts": 2,
+    "job_timeout_seconds": 7200,
+    "agent_calls": 10
+  },
+  "agent": {"model": "", "effort": "high", "timeout_seconds": 900}
+}
